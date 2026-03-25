@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>خلود النيل - نظام إدارة محل أسماك مملحة</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tahoma', 'Segoe UI', system-ui;
+        }
+        body {
+            background: #f0f4f8;
+            color: #1e2a3e;
+        }
+        .navbar {
+            background: #0f2b3d;
+            color: white;
+            padding: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .logo h2 {
+            font-size: 1.6rem;
+        }
+        .logo p {
+            font-size: 0.8rem;
+            color: #ffd966;
+        }
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .nav-btn {
+            background: #1e4a6b;
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            font-weight: bold;
+        }
+        .nav-btn i {
+            margin-left: 6px;
+        }
+        .nav-btn:hover {
+            background: #ff9800;
+            transform: scale(0.97);
+        }
+        .active-tab {
+            background: #ff9800;
+            color: #1e2a3e;
+        }
+        .container {
+            padding: 1.5rem;
+            max-width: 1400px;
+            margin: auto;
+        }
+        .page {
+            display: none;
+            animation: fade 0.3s ease;
+        }
+        .active-page {
+            display: block;
+        }
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(10px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .sales-summary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 20px;
+            margin-top: 1rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        .summary-item {
+            text-align: center;
+            background: rgba(255,255,255,0.2);
+            padding: 1rem;
+            border-radius: 15px;
+        }
+        .summary-item label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        .summary-item .value {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+        .customer-info {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 15px;
+            margin-bottom: 1rem;
+            border-right: 4px solid #ff9800;
+        }
+        .search-box {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .search-box input {
+            flex: 1;
+            padding: 0.8rem;
+            font-size: 1rem;
+        }
+        .search-box button {
+            padding: 0.8rem 1.5rem;
+        }
+        input, select, button {
+            padding: 0.6rem;
+            border-radius: 12px;
+            border: 1px solid #ccc;
+            font-size: 0.9rem;
+        }
+        button {
+            background: #0f2b3d;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        button:hover {
+            background: #ff9800;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            overflow-x: auto;
+            display: block;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 0.75rem;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+        th {
+            background: #e9ecef;
+            position: sticky;
+            top: 0;
+        }
+        .badge {
+            padding: 4px 10px;
+            border-radius: 30px;
+            background: #f0f0f0;
+            font-size: 0.75rem;
+        }
+        .btn-sm {
+            padding: 0.3rem 0.7rem;
+            font-size: 0.75rem;
+            margin: 0 2px;
+            background: #1e4a6b;
+        }
+        .btn-edit {
+            background: #28a745;
+        }
+        .btn-edit:hover {
+            background: #218838;
+        }
+        .btn-delete {
+            background: #dc3545;
+        }
+        .btn-delete:hover {
+            background: #c82333;
+        }
+        .btn-print {
+            background: #17a2b8;
+        }
+        .btn-add-customer {
+            background: #ff9800;
+            margin-right: 0.5rem;
+        }
+        .report-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-bottom: 1.2rem;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .alert {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem;
+            border-radius: 12px;
+            background: #28a745;
+            color: white;
+            z-index: 3000;
+            animation: slideIn 0.3s ease;
+            display: none;
+        }
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        .customer-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 0.8rem;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .customer-card:hover {
+            background: #f8f9fa;
+            border-color: #ff9800;
+        }
+        .customer-card.selected {
+            background: #fff3e0;
+            border-color: #ff9800;
+            border-right: 4px solid #ff9800;
+        }
+        @media (max-width: 700px) {
+            .navbar {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .nav-links {
+                justify-content: center;
+            }
+            .sales-summary {
+                grid-template-columns: 1fr;
+            }
+            .search-box {
+                flex-direction: column;
+            }
+        }
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            padding: 1rem;
+            font-size: 0.8rem;
+            color: #5a6874;
+        }
+        .info-text {
+            font-size: 0.8rem;
+            color: #6c757d;
+            margin-top: 0.5rem;
+        }
+        .phone-number {
+            direction: ltr;
+            font-family: monospace;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <div class="logo">
+        <h2>🐟 خلود النيل</h2>
+        <p>أسماك مملحة - فسيخ ورنجة</p>
+    </div>
+    <div class="nav-links" id="navLinks"></div>
+    <div>
+        <button id="exportExcelBtn" class="nav-btn" style="background:#2c6e2c;"><i class="fas fa-file-excel"></i> تصدير Excel</button>
+        <input type="file" id="importExcelInput" accept=".xlsx, .xls" style="display:none;">
+        <button id="importExcelBtn" class="nav-btn" style="background:#a05e2c;"><i class="fas fa-upload"></i> استيراد Excel</button>
+    </div>
+</div>
+
+<div class="container" id="appContainer">
+    <div id="dashboardPage" class="page active-page">
+        <div class="card">
+            <h2><i class="fas fa-chart-line"></i> لوحة التحكم - خلود النيل</h2>
+            <hr>
+            <div style="display: flex; gap: 1rem; flex-wrap:wrap; margin-top:1rem;">
+                <div class="card" style="flex:1; text-align:center;"><i class="fas fa-boxes"></i><br>إجمالي الأصناف: <span id="statItems">0</span></div>
+                <div class="card" style="flex:1; text-align:center;"><i class="fas fa-shopping-cart"></i><br>فواتير اليوم: <span id="statTodaySales">0</span></div>
+                <div class="card" style="flex:1; text-align:center;"><i class="fas fa-users"></i><br>عملاء: <span id="statCustomers">0</span></div>
+                <div class="card" style="flex:1; text-align:center;"><i class="fas fa-hand-holding-usd"></i><br>إجمالي أرباح: <span id="statProfit">0</span> ج.م</div>
+            </div>
+        </div>
+        <div class="card"><h3>تنبيهات المخزون (منخفض)</h3><div id="lowStockAlert"></div></div>
+    </div>
+
+    <div id="purchasesPage" class="page"><div class="card"><h2>المشتريات</h2><div id="purchasesContent"></div></div></div>
+    <div id="inventoryPage" class="page"><div class="card"><h2>المخازن / الأصناف</h2><div id="inventoryContent"></div></div></div>
+    <div id="salesPage" class="page"><div class="card"><h2>المبيعات</h2><div id="salesContent"></div></div></div>
+    <div id="invoicesPage" class="page"><div class="card"><h2>الفواتير</h2><div id="invoicesContent"></div></div></div>
+    <div id="customersPage" class="page"><div class="card"><h2>العملاء</h2><div id="customersContent"></div></div></div>
+    <div id="suppliersPage" class="page"><div class="card"><h2>الموردين</h2><div id="suppliersContent"></div></div></div>
+    <div id="expensesPage" class="page"><div class="card"><h2>المصروفات</h2><div id="expensesContent"></div></div></div>
+    <div id="employeesPage" class="page"><div class="card"><h2>العاملين</h2><div id="employeesContent"></div></div></div>
+    <div id="reportsPage" class="page"><div class="card"><h2>التقارير</h2><div id="reportsContent"></div></div></div>
+    <div id="settingsPage" class="page"><div class="card"><h2>الإعدادات</h2><div id="settingsContent"></div></div></div>
+</div>
+
+<div id="alertMessage" class="alert"></div>
+
+<!-- Modal للتعديل -->
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <h3 id="modalTitle">تعديل</h3>
+        <div id="modalForm"></div>
+        <div style="margin-top: 1rem; display: flex; gap: 1rem;">
+            <button id="modalSaveBtn">حفظ</button>
+            <button id="modalCloseBtn" style="background: #6c757d;">إلغاء</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal لإضافة عميل سريع -->
+<div id="quickCustomerModal" class="modal">
+    <div class="modal-content">
+        <h3><i class="fas fa-user-plus"></i> إضافة عميل جديد</h3>
+        <div style="margin-top: 1rem;">
+            <input type="text" id="quickCustomerName" placeholder="اسم العميل" style="width: 100%; margin-bottom: 0.5rem;">
+            <input type="tel" id="quickCustomerPhone" placeholder="رقم الهاتف" style="width: 100%; margin-bottom: 1rem;">
+            <div style="display: flex; gap: 1rem;">
+                <button id="quickCustomerSaveBtn">حفظ العميل</button>
+                <button id="quickCustomerCloseBtn" style="background: #6c757d;">إلغاء</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>خلود النيل - نظام محاسبة متكامل | جميع الحقوق محفوظة</footer>
+
+<script>
+    let db = {
+        products: [],
+        purchases: [],
+        salesInvoices: [],
+        customers: [],
+        suppliers: [],
+        expenses: [],
+        employees: []
+    };
+    
+    let currentEditType = null;
+    let currentEditId = null;
+    let selectedCustomerId = null;
+    
+    function showAlert(message, type = 'success') {
+        const alertDiv = document.getElementById('alertMessage');
+        alertDiv.style.backgroundColor = type === 'success' ? '#28a745' : '#dc3545';
+        alertDiv.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${message}`;
+        alertDiv.style.display = 'block';
+        setTimeout(() => {
+            alertDiv.style.display = 'none';
+        }, 3000);
+    }
+    
+    function loadData() {
+        const saved = localStorage.getItem("kholoud_nile_db");
+        if(saved) {
+            db = JSON.parse(saved);
+        } else {
+            db.products = [
+                { id: "p1", name: "فسيخ", type: "3 حبات", priceBuy: 80, priceSale: 140, quantity: 50, unit: "كيلو", alertLimit: 10 },
+                { id: "p2", name: "رنجة", type: "مدخن", priceBuy: 60, priceSale: 110, quantity: 30, unit: "كيلو", alertLimit: 8 },
+                { id: "p3", name: "فسيخ", type: "4 حبات", priceBuy: 90, priceSale: 160, quantity: 20, unit: "كيلو", alertLimit: 5 }
+            ];
+            db.purchases = [];
+            db.salesInvoices = [];
+            db.customers = [
+                { id: "c1", name: "أحمد محمد", phone: "01012345678", balance: 0, totalSpent: 0 },
+                { id: "c2", name: "سارة عبدالله", phone: "01198765432", balance: 0, totalSpent: 0 },
+                { id: "c3", name: "محمد علي", phone: "01234567890", balance: 0, totalSpent: 0 }
+            ];
+            db.suppliers = [{ id: "s1", name: "مورد تجريبي", phone: "01111111111", totalPurchased: 0, debt: 0 }];
+            db.expenses = [];
+            db.employees = [{ id: "e1", name: "موظف1", salary: 3000, advances: 0, attendance: 0, absence: 0 }];
+            saveToLocal();
+        }
+        renderAll();
+    }
+    
+    function saveToLocal() { 
+        localStorage.setItem("kholoud_nile_db", JSON.stringify(db)); 
+    }
+    
+    function deleteItem(type, id) {
+        if(confirm(`هل أنت متأكد من حذف هذا العنصر؟`)) {
+            switch(type) {
+                case 'product':
+                    db.products = db.products.filter(p => p.id != id);
+                    break;
+                case 'purchase':
+                    db.purchases = db.purchases.filter(p => p.id != id);
+                    break;
+                case 'sale':
+                    db.salesInvoices = db.salesInvoices.filter(s => s.id != id);
+                    break;
+                case 'customer':
+                    db.customers = db.customers.filter(c => c.id != id);
+                    break;
+                case 'supplier':
+                    db.suppliers = db.suppliers.filter(s => s.id != id);
+                    break;
+                case 'expense':
+                    db.expenses = db.expenses.filter(e => e.id != id);
+                    break;
+                case 'employee':
+                    db.employees = db.employees.filter(e => e.id != id);
+                    break;
+            }
+            saveToLocal();
+            renderAll();
+            showAlert('تم الحذف بنجاح', 'success');
+        }
+    }
+    
+    function openEditModal(type, id) {
+        currentEditType = type;
+        currentEditId = id;
+        let item = null;
+        let formHtml = '';
+        
+        switch(type) {
+            case 'product':
+                item = db.products.find(p => p.id == id);
+                if(item) {
+                    formHtml = `
+                        <div class="form-grid">
+                            <input id="edit_name" value="${item.name}" placeholder="اسم الصنف">
+                            <input id="edit_type" value="${item.type}" placeholder="النوع">
+                            <input id="edit_priceBuy" type="number" value="${item.priceBuy}" placeholder="سعر الشراء">
+                            <input id="edit_priceSale" type="number" value="${item.priceSale}" placeholder="سعر البيع">
+                            <input id="edit_quantity" type="number" value="${item.quantity}" placeholder="الكمية">
+                            <input id="edit_alertLimit" type="number" value="${item.alertLimit}" placeholder="حد التنبيه">
+                        </div>
+                    `;
+                    document.getElementById("modalTitle").innerText = "تعديل صنف";
+                }
+                break;
+            case 'purchase':
+                item = db.purchases.find(p => p.id == id);
+                if(item) {
+                    formHtml = `
+                        <div class="form-grid">
+                            <input id="edit_supplier" value="${item.supplier}" placeholder="المورد">
+                            <input id="edit_invoiceNumber" value="${item.invoiceNumber}" placeholder="رقم الفاتورة">
+                            <input type="date" id="edit_date" value="${item.date}">
+                            <input id="edit_quantity" type="number" value="${item.quantity}" placeholder="الكمية">
+                            <input id="edit_pricePerKilo" type="number" value="${item.pricePerKilo}" placeholder="سعر الكيلو">
+                            <input id="edit_paid" type="number" value="${item.paid}" placeholder="المدفوع">
+                        </div>
+                    `;
+                    document.getElementById("modalTitle").innerText = "تعديل فاتورة شراء";
+                }
+                break;
+            case 'expense':
+                item = db.expenses.find(e => e.id == id);
+                if(item) {
+                    formHtml = `
+                        <div class="form-grid">
+                            <input id="edit_name" value="${item.name}" placeholder="اسم المصروف">
+                            <input id="edit_amount" type="number" value="${item.amount}" placeholder="المبلغ">
+                            <select id="edit_type">
+                                <option value="كهرباء" ${item.type == 'كهرباء' ? 'selected' : ''}>كهرباء</option>
+                                <option value="ملح" ${item.type == 'ملح' ? 'selected' : ''}>ملح</option>
+                                <option value="نقل" ${item.type == 'نقل' ? 'selected' : ''}>نقل</option>
+                                <option value="عمالة" ${item.type == 'عمالة' ? 'selected' : ''}>عمالة</option>
+                                <option value="إيجار" ${item.type == 'إيجار' ? 'selected' : ''}>إيجار</option>
+                            </select>
+                            <input type="date" id="edit_date" value="${item.date}">
+                        </div>
+                    `;
+                    document.getElementById("modalTitle").innerText = "تعديل مصروف";
+                }
+                break;
+        }
+        
+        document.getElementById("modalForm").innerHTML = formHtml;
+        document.getElementById("editModal").style.display = "flex";
+    }
+    
+    function saveEdit() {
+        switch(currentEditType) {
+            case 'product':
+                let product = db.products.find(p => p.id == currentEditId);
+                if(product) {
+                    product.name = document.getElementById("edit_name").value;
+                    product.type = document.getElementById("edit_type").value;
+                    product.priceBuy = parseFloat(document.getElementById("edit_priceBuy
